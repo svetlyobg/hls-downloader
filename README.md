@@ -18,6 +18,13 @@
   <img alt="Popup screenshot" src="store-assets/jpg/sceenshot-1.jpg?raw=true" height="350">
 </p>
 
+> **About this fork:** this is a personal fork of
+> [puemos/hls-downloader](https://github.com/puemos/hls-downloader). It installs
+> as **HLS Downloader (Svet)** and adds a preferred video quality, a preferred
+> subtitle language, and a button that copies a `yt-dlp` or `ffmpeg` command
+> for the selected tracks. It is not published on any store; build it from
+> source (see [Building on Windows](#building-on-windows-powershell)).
+
 ---
 
 ## 📖 Table of Contents
@@ -37,6 +44,12 @@
   Detects HLS playlists on the page the moment you open it. No DevTools sniffing required.
 - **Fine-grained quality control**
   Pick any combination of video resolution (240p → 4K) and audio language/bit-rate _before_ you download, so you never waste bandwidth on the wrong track.
+- **Preferred quality and subtitles**
+  Set a preferred video quality (for example 1080p) and subtitle language once in **Settings**. Each playlist starts with the closest quality at or below it and the matching subtitles; a choice you make for a playlist still wins.
+- **Subtitles embedded in one file**
+  Selected subtitles are muxed together with video and audio, and the output switches to MKV.
+- **Copy a download command**
+  Copy a ready `yt-dlp` or `ffmpeg` command for the selected video, audio and subtitles, with the page as referer and, for `yt-dlp`, optional cookies from the current browser.
 - **100% local, disk-backed merge with `ffmpeg.wasm`**
   A WebAssembly build of FFmpeg muxes the chosen audio + video into a standard MP4 or MKV while keeping media fragments and final output in browser-managed storage.
   * Nothing is uploaded, keeping your files private.
@@ -123,8 +136,17 @@ Current releases require Firefox 128 or newer, or Chromium 111 or newer.
 1. Browse to a page that plays an HLS video and start playback.
 2. Click the **HLS Downloader** icon – detected playlists appear in the **Sniffer** tab.
 3. Choose **Select** next to a playlist.
-4. Pick your video & audio streams, then press **Download**.
-5. Grab a coffee ☕ – `ffmpeg.wasm` merges everything and your browser prompts you to save the MP4 when done.
+4. Pick your video, audio and subtitle streams, then press **Start download**.
+5. Grab a coffee ☕ – `ffmpeg.wasm` merges everything and your browser prompts you to save the file when done (MKV when subtitles are included).
+
+To skip picking tracks every time, open **Settings** and choose a
+**Preferred video quality** and **Preferred subtitle language**. Subtitles are
+matched by their language code, so `en`, `en-US` and `en-GB` all match English.
+
+To download outside the browser, use the **Command** row on the playlist page:
+choose `yt-dlp` or `ffmpeg`, then copy the command and run it in a terminal.
+For `yt-dlp`, tick the cookies box (for example **Edge cookies**) to pass `--cookies-from-browser` for
+streams that need you to be signed in.
 
 To download several captured streams, click **Select**, choose streams (or
 **Select visible** to select the filtered list), then **Review**. Choose the best
@@ -179,6 +201,35 @@ pnpm run build:all          # outputs dist/mv2 + dist/mv3
 # zips: extension-mv2-chrome.zip / extension-mv2-firefox.xpi  (MV2 contents at archive root)
 #       extension-mv3-chrome.zip                            (MV3 contents at archive root; Chromium only)
 ```
+
+#### Building on Windows (PowerShell)
+
+The `build` and `dev` scripts set environment variables with POSIX syntax, so
+in PowerShell set them yourself and run the steps separately. `npx` runs the
+pinned pnpm without installing it globally:
+
+```powershell
+git clone https://github.com/svetlyobg/hls-downloader.git
+cd hls-downloader
+npx --yes pnpm@12.16.1 install --frozen-lockfile
+
+# Chrome / Edge (MV3) → dist\mv3
+$env:DIST_DIR = "dist/mv3"; $env:MV_TARGET = "mv3"
+npx --yes pnpm@12.16.1 run copy-assets
+npx --yes pnpm@12.16.1 run build:packages
+
+# Firefox (MV2) → dist\mv2
+$env:DIST_DIR = "dist/mv2"; $env:MV_TARGET = "mv2"
+npx --yes pnpm@12.16.1 run copy-assets
+npx --yes pnpm@12.16.1 run build:packages
+```
+
+- **Edge / Chrome:** open `edge://extensions` or `chrome://extensions`, enable
+  **Developer mode**, click **Load unpacked** and pick `dist\mv3`. After a
+  rebuild, click **Reload** on the extension.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, click
+  **Load Temporary Add-on…** and pick `dist\mv2\manifest.json`. Temporary
+  add-ons are removed when Firefox closes.
 
 For Firefox Add-ons source review, use the exact reproduction steps in
 [AMO_SOURCE_REVIEW.md](./AMO_SOURCE_REVIEW.md). Do not upload a stale local
