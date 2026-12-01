@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Features
+
+- Add a preferred video quality setting. It preselects the best rendition up to that height, including in bulk downloads, and never excludes a stream that only offers other qualities.
+- Add a preferred subtitle language setting. Matching subtitles are selected automatically and the download is saved as MKV.
+
 ## 5.5.9
 
 ### Fixes

@@ -11,7 +11,8 @@ This document outlines what the extension delivers today across detection, selec
 - **Master playlist parsing**: Retrieves master manifests and extracts stream and audio renditions, including bitrate, resolution, and FPS, sorted from highest to lowest quality.
 - **Subtitle/CC detection**: Parses SUBTITLES and CLOSED-CAPTIONS media groups when provided, exposing downloadable subtitle tracks alongside audio/video.
 - **Level filtering**: Only playlists that parse successfully move to the “ready” state and appear in the UI lists.
-- **Quality selection**: Users can pick one video rendition and, when available, a separate audio rendition before downloading.
+- **Quality selection**: Users can pick one video rendition and, when available, a separate audio rendition before downloading. A preferred video quality in Settings preselects the best rendition up to that height, or the closest larger one when nothing smaller exists.
+- **Subtitle preference**: A preferred subtitle language in Settings preselects matching non-forced subtitles, so the download is saved as MKV. A saved per-playlist choice, including no subtitles, takes priority.
 - **Metadata visibility**: For selected levels, the UI shows URIs plus technical metadata (bitrate, resolution, FPS).
 
 ## Download Pipeline
@@ -33,7 +34,7 @@ This document outlines what the extension delivers today across detection, selec
 - **About tab**: Shows version metadata and quick links to issues, source, privacy policy, and license.
 
 ## Persistence and Cleanup
-- **Config persistence**: Concurrency, fetch attempts, and save dialog preferences are stored in extension storage and restored on startup.
+- **Config persistence**: Concurrency, fetch attempts, save dialog, preferred video quality and subtitle language, and other preferences are stored in extension storage and restored on startup.
 - **Bucket cleanup**: A startup cleanup epic clears IndexedDB buckets based on cached metadata to avoid stale storage accumulation.
 - **Non-persistence of jobs/playlists**: Playlists and download jobs currently live in memory only and are cleared when the extension reloads.
 

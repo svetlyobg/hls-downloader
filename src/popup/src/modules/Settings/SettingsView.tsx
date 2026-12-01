@@ -25,6 +25,10 @@ interface Props {
   onSetOutputContainer: (outputContainer: OutputContainer) => void;
   preferredAudioLanguage?: string | null;
   onSetPreferredAudioLanguage: (lang: string | null) => void;
+  preferredVideoHeight?: number | null;
+  onSetPreferredVideoHeight: (height: number | null) => void;
+  preferredSubtitleLanguage?: string | null;
+  onSetPreferredSubtitleLanguage: (lang: string | null) => void;
   storage: StorageState;
   onCleanupStorage: () => void;
   onRefreshStorage: () => void;
@@ -62,6 +66,8 @@ const LANG_OPTIONS = [
   { code: "ukr", label: "Ukrainian" },
 ];
 
+const VIDEO_HEIGHT_OPTIONS = [2160, 1440, 1080, 720, 480, 360];
+
 const OUTPUT_CONTAINER_OPTIONS: { value: OutputContainer; label: string }[] = [
   { value: "mp4", label: "MP4" },
   { value: "mkv", label: "MKV" },
@@ -87,6 +93,10 @@ const SettingsView = ({
   onSetOutputContainer,
   preferredAudioLanguage = "",
   onSetPreferredAudioLanguage,
+  preferredVideoHeight = null,
+  onSetPreferredVideoHeight,
+  preferredSubtitleLanguage = null,
+  onSetPreferredSubtitleLanguage,
   storage,
   onCleanupStorage,
   onRefreshStorage,
@@ -293,6 +303,60 @@ const SettingsView = ({
             onClick={onAutoDeleteAfterSaveToggle}
             checked={autoDeleteAfterSave}
           ></Switch>
+        </Card>
+
+        <Card className="gap-2.5 rounded-[11px] shadow-none">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[12px] font-bold">Preferred video quality</p>
+            <p className="max-w-[245px] text-right text-[10px] leading-relaxed text-muted-foreground">
+              Picks the best quality up to this, or the closest one
+            </p>
+          </div>
+          <div className="relative min-w-[240px] flex-1">
+            <select
+              aria-label="Preferred video quality"
+              className="h-9 w-full appearance-none rounded-[10px] border bg-background/80 px-3 pr-9 text-[11px] font-semibold text-foreground outline-none transition-[border-color,box-shadow] focus:border-primary/45 focus:ring-4 focus:ring-primary/10"
+              value={preferredVideoHeight ?? ""}
+              onChange={(e) =>
+                onSetPreferredVideoHeight(Number(e.target.value) || null)
+              }
+            >
+              <option value="">Best available</option>
+              {VIDEO_HEIGHT_OPTIONS.map((height) => (
+                <option key={height} value={height}>
+                  {height}p
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          </div>
+        </Card>
+
+        <Card className="gap-2.5 rounded-[11px] shadow-none">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[12px] font-bold">Preferred subtitle language</p>
+            <p className="max-w-[245px] text-right text-[10px] leading-relaxed text-muted-foreground">
+              Adds these subtitles when available and saves as MKV
+            </p>
+          </div>
+          <div className="relative min-w-[240px] flex-1">
+            <select
+              aria-label="Preferred subtitle language"
+              className="h-9 w-full appearance-none rounded-[10px] border bg-background/80 px-3 pr-9 text-[11px] font-semibold text-foreground outline-none transition-[border-color,box-shadow] focus:border-primary/45 focus:ring-4 focus:ring-primary/10"
+              value={preferredSubtitleLanguage ?? ""}
+              onChange={(e) =>
+                onSetPreferredSubtitleLanguage(e.target.value || null)
+              }
+            >
+              <option value="">Off</option>
+              {LANG_OPTIONS.filter((option) => option.code).map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.label} ({option.code})
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          </div>
         </Card>
 
         <Card className="gap-2.5 rounded-[11px] shadow-none">

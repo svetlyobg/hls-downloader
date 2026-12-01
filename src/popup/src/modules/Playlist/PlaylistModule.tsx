@@ -5,6 +5,8 @@ import { Level, Playlist } from "@hls-downloader/core/lib/entities";
 import { useSelector } from "react-redux";
 import { RootState } from "@hls-downloader/core/lib/store/root-reducer";
 import { selectPreferredAudioLevel } from "@hls-downloader/core/lib/use-cases/select-preferred-audio-level";
+import { selectPreferredVideoLevel } from "@hls-downloader/core/lib/use-cases/select-preferred-video-level";
+import { selectSubtitleLevel } from "@hls-downloader/core/lib/use-cases/select-subtitle-level";
 export { selectPreferredAudioLevel };
 
 const PlaylistModule = ({
@@ -21,6 +23,8 @@ const PlaylistModule = ({
     inspections,
     preferences,
     preferredAudioLanguage,
+    preferredVideoHeight,
+    preferredSubtitleLanguage,
     setAudioPreference,
     setSubtitlePreference,
     inspectLevel,
@@ -74,12 +78,14 @@ const PlaylistModule = ({
   useEffect(() => {
     if (videoLevels.length > 0) {
       if (!videoId || !videoLevels.some((v) => v.id === videoId)) {
-        setVideoId(videoLevels[0].id);
+        setVideoId(
+          selectPreferredVideoLevel(videoLevels, preferredVideoHeight)?.id,
+        );
       }
     } else if (videoId) {
       setVideoId(undefined);
     }
-  }, [videoLevels, videoId]);
+  }, [videoLevels, videoId, preferredVideoHeight]);
 
   useEffect(() => {
     if (filteredAudioLevels.length > 0) {
@@ -113,25 +119,19 @@ const PlaylistModule = ({
     setAudioPreference,
   ]);
 
+  // An automatic pick is not saved, so later setting changes still apply.
+  const defaultSubtitleId =
+    selectSubtitleLevel(
+      subtitleLevels,
+      storedSubtitleId,
+      preferredSubtitleLanguage,
+    )?.id ?? "";
+
+  // Depend on the ID alone: the level lists are rebuilt on every render, and a
+  // new manual choice must not be reverted before the store has saved it.
   useEffect(() => {
-    if (subtitleLevels.length > 0) {
-      if (
-        storedSubtitleId !== undefined &&
-        subtitleLevels.some((s) => s.id === storedSubtitleId)
-      ) {
-        setSubtitleId(storedSubtitleId);
-      } else if (storedSubtitleId === "") {
-        setSubtitleId("");
-      } else if (
-        subtitleId &&
-        !subtitleLevels.some((s) => s.id === subtitleId)
-      ) {
-        setSubtitleId("");
-      }
-    } else if (subtitleId) {
-      setSubtitleId("");
-    }
-  }, [subtitleLevels, subtitleId, storedSubtitleId]);
+    setSubtitleId(defaultSubtitleId);
+  }, [defaultSubtitleId]);
 
   useEffect(() => {
     if (

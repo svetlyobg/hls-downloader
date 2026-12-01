@@ -18,7 +18,7 @@ export default function useBulkDownloads(
   const { setTab } = useContext(RouterContext);
   const [mode, setMode] = useState<"idle" | "selecting" | "review">("idle");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [quality, setQuality] = useState("best");
+  const [qualityChoice, setQuality] = useState<string>();
   const submitted = useRef(false);
   const levels = useSelector((state: RootState) => state.levels.levels);
   const preferences = useSelector(
@@ -27,11 +27,19 @@ export default function useBulkDownloads(
   const config = useSelector((state: RootState) => state.config);
   const inspections = useSelector((state: RootState) => state.levelInspections);
   const selected = playlists.filter((p) => selectedIds.includes(p.id));
+  const { preferredVideoHeight } = config;
+  const quality =
+    qualityChoice ?? (preferredVideoHeight ? "preferred" : "best");
   const selections = selectBulkDownloads({
     playlists: selected,
     levels: Object.values(levels),
-    maxHeight: quality === "best" ? undefined : Number(quality),
+    maxHeight:
+      quality === "best" || quality === "preferred"
+        ? undefined
+        : Number(quality),
+    preferredHeight: quality === "preferred" ? preferredVideoHeight : undefined,
     preferredAudioLanguage: config.preferredAudioLanguage,
+    preferredSubtitleLanguage: config.preferredSubtitleLanguage,
     ...preferences,
   });
 
@@ -87,6 +95,7 @@ export default function useBulkDownloads(
     selectedIds: selected.map((p) => p.id),
     quality,
     setQuality,
+    preferredVideoHeight,
     items,
     readyCount: ready.length,
     checking,

@@ -21,6 +21,14 @@ export interface ISetPreferredAudioLanguagePayload {
   preferredAudioLanguage: string | null;
 }
 
+export interface ISetPreferredVideoHeightPayload {
+  preferredVideoHeight: number | null;
+}
+
+export interface ISetPreferredSubtitleLanguagePayload {
+  preferredSubtitleLanguage: string | null;
+}
+
 export interface ISetMaxActiveDownloadsPayload {
   maxActiveDownloads: number;
 }
@@ -38,6 +46,8 @@ export interface IConfigState {
   saveDialog: boolean;
   fetchAttempts: number;
   preferredAudioLanguage: string | null;
+  preferredVideoHeight: number | null;
+  preferredSubtitleLanguage: string | null;
   maxActiveDownloads: number;
   autoDeleteAfterSave: boolean;
   outputContainer: OutputContainer;
@@ -60,6 +70,14 @@ interface IConfigReducers {
     IConfigState,
     PayloadAction<ISetPreferredAudioLanguagePayload>
   >;
+  setPreferredVideoHeight: CaseReducer<
+    IConfigState,
+    PayloadAction<ISetPreferredVideoHeightPayload>
+  >;
+  setPreferredSubtitleLanguage: CaseReducer<
+    IConfigState,
+    PayloadAction<ISetPreferredSubtitleLanguagePayload>
+  >;
   setMaxActiveDownloads: CaseReducer<
     IConfigState,
     PayloadAction<ISetMaxActiveDownloadsPayload>
@@ -80,6 +98,8 @@ export const initialConfigState: IConfigState = {
   saveDialog: false,
   fetchAttempts: 100,
   preferredAudioLanguage: null,
+  preferredVideoHeight: null,
+  preferredSubtitleLanguage: null,
   maxActiveDownloads: 0,
   autoDeleteAfterSave: false,
   outputContainer: "mp4",
@@ -104,6 +124,19 @@ export const configSlice: Slice<IConfigState, IConfigReducers, "config"> =
         action: PayloadAction<ISetPreferredAudioLanguagePayload>
       ) {
         state.preferredAudioLanguage = action.payload.preferredAudioLanguage;
+      },
+      setPreferredVideoHeight(
+        state,
+        action: PayloadAction<ISetPreferredVideoHeightPayload>
+      ) {
+        state.preferredVideoHeight = action.payload.preferredVideoHeight;
+      },
+      setPreferredSubtitleLanguage(
+        state,
+        action: PayloadAction<ISetPreferredSubtitleLanguagePayload>
+      ) {
+        state.preferredSubtitleLanguage =
+          action.payload.preferredSubtitleLanguage;
       },
       setMaxActiveDownloads(
         state,

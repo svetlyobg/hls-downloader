@@ -23,6 +23,8 @@ interface ReturnType {
   inspections: ILevelInspectionsState;
   preferences: IPlaylistPreferencesState;
   preferredAudioLanguage: string | null;
+  preferredVideoHeight: number | null;
+  preferredSubtitleLanguage: string | null;
   setAudioPreference: (levelID: string) => void;
   setSubtitlePreference: (levelID: string) => void;
   inspectLevel: (levelID: string) => void;
@@ -44,6 +46,12 @@ const usePlaylistController = ({ id }: { id: string }): ReturnType => {
   );
   const preferredAudioLanguage = useSelector<RootState, string | null>(
     (state) => state.config.preferredAudioLanguage
+  );
+  const preferredVideoHeight = useSelector<RootState, number | null>(
+    (state) => state.config.preferredVideoHeight
+  );
+  const preferredSubtitleLanguage = useSelector<RootState, string | null>(
+    (state) => state.config.preferredSubtitleLanguage
   );
   const levels = useSelector<RootState, Level[]>((state) => {
     const list = Object.values(state.levels.levels)
@@ -75,6 +83,8 @@ const usePlaylistController = ({ id }: { id: string }): ReturnType => {
     inspections,
     preferences,
     preferredAudioLanguage,
+    preferredVideoHeight,
+    preferredSubtitleLanguage,
     setAudioPreference: useCallback(
       (levelID: string) => {
         dispatch(

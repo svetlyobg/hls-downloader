@@ -9,6 +9,7 @@ import { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import SnifferModule from "./SnifferModule";
 import {
+  configSlice,
   levelsSlice,
   levelInspectionsSlice,
 } from "@hls-downloader/core/lib/store/slices";
@@ -291,6 +292,32 @@ describe("SnifferModule", () => {
         subtitleLevelID: undefined,
       }),
     ]);
+  });
+
+  it("starts bulk review at the preferred quality and still allows best", () => {
+    const { container, store } = renderSniffer();
+    addTracks(store);
+    act(() => {
+      store.dispatch(
+        configSlice.actions.setPreferredVideoHeight({
+          preferredVideoHeight: 720,
+        }),
+      );
+    });
+    click(button(container, "Select"));
+    click(button(container, "Select visible"));
+    click(button(container, "Review 2 streams"));
+    const quality = container.querySelector(
+      'select[aria-label="Bulk video quality"]',
+    ) as HTMLSelectElement;
+    expect(quality.value).toBe("preferred");
+    expect(container.textContent).toContain("720p · en");
+    expect(container.textContent).not.toContain("No video quality");
+    act(() => {
+      quality.value = "best";
+      quality.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(container.textContent).toContain("1080p · en");
   });
 
   it("blocks known unsupported encryption and waits for unchecked streams", () => {

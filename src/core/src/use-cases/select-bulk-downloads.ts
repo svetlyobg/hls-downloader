@@ -1,5 +1,7 @@
 import { Level, Playlist } from "../entities";
 import { selectPreferredAudioLevel } from "./select-preferred-audio-level";
+import { selectPreferredVideoLevel } from "./select-preferred-video-level";
+import { selectSubtitleLevel } from "./select-subtitle-level";
 
 export interface BulkDownloadSelection {
   playlist: Playlist;
@@ -13,7 +15,10 @@ interface Options {
   playlists: Playlist[];
   levels: Array<Level | null>;
   maxHeight?: number;
+  // Unlike maxHeight, a preference never excludes a playlist.
+  preferredHeight?: number | null;
   preferredAudioLanguage?: string | null;
+  preferredSubtitleLanguage?: string | null;
   audioSelections?: Record<string, string | undefined>;
   subtitleSelections?: Record<string, string | undefined>;
 }
@@ -22,7 +27,9 @@ export function selectBulkDownloads({
   playlists,
   levels,
   maxHeight,
+  preferredHeight,
   preferredAudioLanguage,
+  preferredSubtitleLanguage,
   audioSelections = {},
   subtitleSelections = {},
 }: Options): BulkDownloadSelection[] {
@@ -34,7 +41,7 @@ export function selectBulkDownloads({
       );
       const videos = tracks.filter((level) => level.type === "stream");
       const allAudio = tracks.filter((level) => level.type === "audio");
-      const video = videos
+      const rankedVideos = videos
         .filter(
           (level) =>
             !maxHeight || (level.height != null && level.height <= maxHeight),
@@ -43,11 +50,12 @@ export function selectBulkDownloads({
           (a, b) =>
             (b.height ?? 0) - (a.height ?? 0) ||
             (b.bitrate ?? 0) - (a.bitrate ?? 0),
-        )[0];
-      const subtitle = tracks.find(
-        (level) =>
-          level.type === "subtitle" &&
-          level.id === subtitleSelections[playlist.id],
+        );
+      const video = selectPreferredVideoLevel(rankedVideos, preferredHeight);
+      const subtitle = selectSubtitleLevel(
+        tracks.filter((level) => level.type === "subtitle"),
+        subtitleSelections[playlist.id],
+        preferredSubtitleLanguage,
       );
       if (!videos.length && allAudio.length) {
         const id = allAudio.some((a) => a.id === audioSelections[playlist.id])

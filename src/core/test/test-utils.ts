@@ -360,6 +360,8 @@ export function createMockState(
     tabId?: number;
     maxActiveDownloads?: number;
     preferredAudioLanguage?: string | null;
+    preferredVideoHeight?: number | null;
+    preferredSubtitleLanguage?: string | null;
     outputContainer?: OutputContainer;
   } = {},
 ): any {
@@ -376,6 +378,8 @@ export function createMockState(
     tabId = 1,
     maxActiveDownloads = 0,
     preferredAudioLanguage = null,
+    preferredVideoHeight = null,
+    preferredSubtitleLanguage = null,
     outputContainer = "mp4",
   } = options;
 
@@ -398,6 +402,8 @@ export function createMockState(
       saveDialog,
       maxActiveDownloads,
       preferredAudioLanguage,
+      preferredVideoHeight,
+      preferredSubtitleLanguage,
       outputContainer,
     },
     tabs: {

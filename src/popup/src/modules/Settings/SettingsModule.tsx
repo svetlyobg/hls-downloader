@@ -18,6 +18,10 @@ const SettingsModule = () => {
     outputContainer,
     preferredAudioLanguage,
     onSetPreferredAudioLanguage,
+    preferredVideoHeight,
+    onSetPreferredVideoHeight,
+    preferredSubtitleLanguage,
+    onSetPreferredSubtitleLanguage,
     onSetOutputContainer,
     maxActiveDownloads,
     activeDownloadsUnlimited,
@@ -43,6 +47,10 @@ const SettingsModule = () => {
       onSetOutputContainer={onSetOutputContainer}
       preferredAudioLanguage={preferredAudioLanguage}
       onSetPreferredAudioLanguage={onSetPreferredAudioLanguage}
+      preferredVideoHeight={preferredVideoHeight}
+      onSetPreferredVideoHeight={onSetPreferredVideoHeight}
+      preferredSubtitleLanguage={preferredSubtitleLanguage}
+      onSetPreferredSubtitleLanguage={onSetPreferredSubtitleLanguage}
       maxActiveDownloads={maxActiveDownloads}
       activeDownloadsUnlimited={activeDownloadsUnlimited}
       onActiveDownloadsDecrease={onActiveDownloadsDecrease}

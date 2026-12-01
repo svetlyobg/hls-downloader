@@ -43,6 +43,10 @@ export const Default: Story = {
       onSetOutputContainer={() => {}}
       preferredAudioLanguage={"eng"}
       onSetPreferredAudioLanguage={() => {}}
+      preferredVideoHeight={1080}
+      onSetPreferredVideoHeight={() => {}}
+      preferredSubtitleLanguage={"eng"}
+      onSetPreferredSubtitleLanguage={() => {}}
       storage={storage}
       onCleanupStorage={() => {}}
       onRefreshStorage={() => {}}
@@ -72,6 +76,10 @@ export const Minimal: Story = {
       onSetOutputContainer={() => {}}
       preferredAudioLanguage={null}
       onSetPreferredAudioLanguage={() => {}}
+      preferredVideoHeight={null}
+      onSetPreferredVideoHeight={() => {}}
+      preferredSubtitleLanguage={null}
+      onSetPreferredSubtitleLanguage={() => {}}
       storage={storage}
       onCleanupStorage={() => {}}
       onRefreshStorage={() => {}}

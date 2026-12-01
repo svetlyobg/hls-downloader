@@ -23,4 +23,6 @@ export * from "./get-storage-stats";
 export * from "./get-playlist-duration";
 export * from "./prepare-job";
 export * from "./select-preferred-audio-level";
+export * from "./select-preferred-video-level";
+export * from "./select-subtitle-level";
 export * from "./select-bulk-downloads";

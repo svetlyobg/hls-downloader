@@ -21,6 +21,10 @@ interface ReturnType {
   onActiveDownloadsUnlimited: () => void;
   preferredAudioLanguage: string | null;
   onSetPreferredAudioLanguage: (lang: string | null) => void;
+  preferredVideoHeight: number | null;
+  onSetPreferredVideoHeight: (height: number | null) => void;
+  preferredSubtitleLanguage: string | null;
+  onSetPreferredSubtitleLanguage: (lang: string | null) => void;
   onSetOutputContainer: (outputContainer: OutputContainer) => void;
   activeDownloadsUnlimited: boolean;
 }
@@ -41,6 +45,12 @@ const useSettingsController = (): ReturnType => {
   );
   const preferredAudioLanguage = useSelector<RootState, string | null>(
     (state) => state.config.preferredAudioLanguage
+  );
+  const preferredVideoHeight = useSelector<RootState, number | null>(
+    (state) => state.config.preferredVideoHeight
+  );
+  const preferredSubtitleLanguage = useSelector<RootState, string | null>(
+    (state) => state.config.preferredSubtitleLanguage
   );
   const autoDeleteAfterSave = useSelector<RootState, boolean>(
     (state) => state.config.autoDeleteAfterSave
@@ -123,6 +133,21 @@ const useSettingsController = (): ReturnType => {
       })
     );
   }
+  function onSetPreferredVideoHeight(preferredVideoHeight: number | null) {
+    dispatch(
+      configSlice.actions.setPreferredVideoHeight({
+        preferredVideoHeight,
+      })
+    );
+  }
+  function onSetPreferredSubtitleLanguage(lang: string | null) {
+    const normalized = (lang ?? "").trim();
+    dispatch(
+      configSlice.actions.setPreferredSubtitleLanguage({
+        preferredSubtitleLanguage: normalized || null,
+      })
+    );
+  }
   function onSetOutputContainer(outputContainer: OutputContainer) {
     dispatch(
       configSlice.actions.setOutputContainer({
@@ -149,6 +174,10 @@ const useSettingsController = (): ReturnType => {
     onAutoDeleteAfterSaveToggle,
     preferredAudioLanguage,
     onSetPreferredAudioLanguage,
+    preferredVideoHeight,
+    onSetPreferredVideoHeight,
+    preferredSubtitleLanguage,
+    onSetPreferredSubtitleLanguage,
     onSetOutputContainer,
   };
 };

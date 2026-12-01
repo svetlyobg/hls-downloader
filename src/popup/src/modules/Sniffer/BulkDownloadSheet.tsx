@@ -86,6 +86,11 @@ export default function BulkDownloadSheet({ bulk }: { bulk: BulkDownloads }) {
             onChange={(e) => bulk.setQuality(e.target.value)}
             className="h-8 appearance-none rounded-[8px] border border-input bg-background py-1 pl-2.5 pr-7 text-[11px] font-semibold outline-none focus:ring-2 focus:ring-primary/20"
           >
+            {bulk.preferredVideoHeight ? (
+              <option value="preferred">
+                Preferred ({bulk.preferredVideoHeight}p)
+              </option>
+            ) : null}
             <option value="best">Best available</option>
             {[2160, 1080, 720, 480, 360].map((height) => (
               <option key={height} value={height}>
