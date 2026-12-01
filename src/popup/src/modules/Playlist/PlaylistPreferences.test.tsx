@@ -2,7 +2,7 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { Provider } from "react-redux";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { configureStore, type Middleware } from "@reduxjs/toolkit";
 import type { Level } from "@hls-downloader/core/lib/entities";
 import { rootReducer } from "@hls-downloader/core/lib/store/root-reducer";
@@ -118,6 +118,8 @@ function renderAndDownload(savedSubtitle?: string) {
   });
 
   return {
+    container,
+    store,
     downloads: actions.filter(levelsSlice.actions.download.match),
     saved: (store.getState() as any).playlistPreferences.subtitleSelections.p,
   };
@@ -134,6 +136,46 @@ describe("PlaylistModule preferences", () => {
       },
     ]);
     expect(saved).toBeUndefined();
+  });
+
+  it("copies a command for the selected tracks with the chosen tool", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const { container, store } = renderAndDownload();
+    const copy = () =>
+      act(() => {
+        (
+          container.querySelector(
+            'button[aria-label="Copy download command"], button[aria-label="Download command copied"]',
+          ) as HTMLButtonElement
+        ).click();
+      });
+
+    copy();
+    expect(writeText).toHaveBeenLastCalledWith(
+      expect.stringMatching(
+        /^yt-dlp -f 'bv\*\[height<=1080\]\+ba\/.*--sub-langs 'en-US' --embed-subs --merge-output-format mkv .*'https:\/\/example\.com\/p\.m3u8'$/,
+      ),
+    );
+
+    const tool = container.querySelector(
+      'select[aria-label="Command tool"]',
+    ) as HTMLSelectElement;
+    act(() => {
+      tool.value = "ffmpeg";
+      tool.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect((store.getState() as any).config.commandTool).toBe("ffmpeg");
+    copy();
+    expect(writeText).toHaveBeenLastCalledWith(
+      "ffmpeg -i 'https://example.com/1080.m3u8'" +
+        " -i 'https://example.com/subs-en.m3u8'" +
+        " -map 0:v? -map 0:a? -c copy -map 1:s:0 -c:s srt" +
+        " -metadata:s:s:0 language=en 'p.mkv'",
+    );
   });
 
   it("keeps subtitles off when they were turned off for the playlist", () => {

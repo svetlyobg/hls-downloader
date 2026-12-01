@@ -1,4 +1,5 @@
 import {
+  CommandTool,
   Level,
   Playlist,
   PlaylistStatus,
@@ -14,6 +15,7 @@ import {
   PlayCircle,
   ChevronDown,
   ChevronRight,
+  Terminal,
   X,
 } from "lucide-react";
 import { formatBytes } from "../../utils/format-bytes";
@@ -56,7 +58,18 @@ interface Props {
     storedBytes?: number;
     totalFragments?: number;
   };
+  command?: string;
+  commandTool?: CommandTool;
+  onSelectCommandTool?: (tool: CommandTool) => void;
+  commandCookies?: boolean;
+  onToggleCommandCookies?: () => void;
+  cookieBrowserName?: string;
 }
+
+const COMMAND_TOOLS: { value: CommandTool; label: string }[] = [
+  { value: "yt-dlp", label: "yt-dlp" },
+  { value: "ffmpeg", label: "ffmpeg" },
+];
 
 const PlaylistView = ({
   playlist,
@@ -77,10 +90,16 @@ const PlaylistView = ({
   inspectionPending,
   encryptionBlocked,
   estimate,
+  command,
+  commandTool = "yt-dlp",
+  onSelectCommandTool,
+  commandCookies = false,
+  onToggleCommandCookies,
+  cookieBrowserName = "browser",
 }: Props) => {
-  const [copied, setCopied] = useState<"video" | "audio" | "subtitle" | null>(
-    null,
-  );
+  const [copied, setCopied] = useState<
+    "video" | "audio" | "subtitle" | "command" | null
+  >(null);
   const copyTimeout = useRef<NodeJS.Timeout | null>(null);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -142,7 +161,10 @@ const PlaylistView = ({
       onSelectAudio(id);
     }
 
-    function copyTrack(kind: "video" | "audio" | "subtitle", uri?: string) {
+    function copyTrack(
+      kind: "video" | "audio" | "subtitle" | "command",
+      uri?: string,
+    ) {
       if (!uri) return;
       if (copyTimeout.current) {
         clearTimeout(copyTimeout.current);
@@ -373,6 +395,64 @@ const PlaylistView = ({
                 </DetailRow>
               )}
 
+              {command && onSelectCommandTool && (
+                <DetailRow
+                  label="Command"
+                  icon={Terminal}
+                  action={
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-muted-foreground"
+                      onClick={() => copyTrack("command", command)}
+                      aria-label={
+                        copied === "command"
+                          ? "Download command copied"
+                          : "Copy download command"
+                      }
+                      title={command}
+                    >
+                      <CopyStateIcon copied={copied === "command"} />
+                    </Button>
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <select
+                        className="h-8 w-full appearance-none rounded-[8px] border border-input bg-background/70 px-2.5 pr-8 text-[11px] font-semibold text-foreground outline-none transition-[border-color,box-shadow] duration-150 focus:border-primary/45 focus:ring-4 focus:ring-primary/10"
+                        aria-label="Command tool"
+                        value={commandTool}
+                        onChange={(e) =>
+                          onSelectCommandTool(e.target.value as CommandTool)
+                        }
+                      >
+                        {COMMAND_TOOLS.map((tool) => (
+                          <option key={tool.value} value={tool.value}>
+                            {tool.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                    </div>
+                    {commandTool === "yt-dlp" && onToggleCommandCookies && (
+                      <label
+                        className="flex shrink-0 cursor-pointer items-center gap-1.5 text-[10px] font-semibold text-muted-foreground"
+                        title={`Adds --cookies-from-browser for sites that need you signed in to ${cookieBrowserName}`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-3.5 w-3.5 accent-primary"
+                          checked={commandCookies}
+                          onChange={onToggleCommandCookies}
+                        />
+                        {cookieBrowserName} cookies
+                      </label>
+                    )}
+                  </div>
+                </DetailRow>
+              )}
+
               {playlist && (
                 <button
                   type="button"
@@ -392,7 +472,11 @@ const PlaylistView = ({
               )}
             </DetailPanel>
             <span className="sr-only" aria-live="polite">
-              {copied ? `${copied} URL copied` : ""}
+              {copied === "command"
+                ? "Download command copied"
+                : copied
+                  ? `${copied} URL copied`
+                  : ""}
             </span>
           </div>
         </div>

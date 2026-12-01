@@ -7,6 +7,11 @@ import { RootState } from "@hls-downloader/core/lib/store/root-reducer";
 import { selectPreferredAudioLevel } from "@hls-downloader/core/lib/use-cases/select-preferred-audio-level";
 import { selectPreferredVideoLevel } from "@hls-downloader/core/lib/use-cases/select-preferred-video-level";
 import { selectSubtitleLevel } from "@hls-downloader/core/lib/use-cases/select-subtitle-level";
+import { buildDownloadCommand } from "@hls-downloader/core/lib/use-cases/build-download-command";
+import {
+  cookieBrowserLabel,
+  currentCookieBrowser,
+} from "../../utils/cookie-browser";
 export { selectPreferredAudioLevel };
 
 const PlaylistModule = ({
@@ -25,6 +30,11 @@ const PlaylistModule = ({
     preferredAudioLanguage,
     preferredVideoHeight,
     preferredSubtitleLanguage,
+    outputContainer,
+    commandTool,
+    commandCookies,
+    setCommandTool,
+    setCommandCookies,
     setAudioPreference,
     setSubtitlePreference,
     inspectLevel,
@@ -243,6 +253,22 @@ const PlaylistModule = ({
     !encryptionBlocked &&
     !inspectionPending;
 
+  const cookieBrowser = useMemo(() => currentCookieBrowser(), []);
+  const selectedSubtitle = subtitleLevels.find((s) => s.id === subtitleId);
+  const primaryLevel = selectedVideo ?? selectedAudio;
+  const command =
+    playlist && primaryLevel
+      ? buildDownloadCommand({
+          tool: commandTool,
+          playlist,
+          video: primaryLevel,
+          audio: selectedVideo && requiresAudio ? selectedAudio : undefined,
+          subtitle: selectedSubtitle,
+          outputContainer,
+          cookiesFrom: commandCookies ? cookieBrowser : null,
+        })
+      : undefined;
+
   function onDownload() {
     if (!canDownload) return;
 
@@ -284,6 +310,12 @@ const PlaylistModule = ({
       inspectionPending={inspectionPending}
       encryptionBlocked={encryptionBlocked}
       estimate={estimate}
+      command={command}
+      commandTool={commandTool}
+      onSelectCommandTool={setCommandTool}
+      commandCookies={commandCookies}
+      onToggleCommandCookies={() => setCommandCookies(!commandCookies)}
+      cookieBrowserName={cookieBrowserLabel(cookieBrowser)}
     ></PlaylistView>
   );
 };

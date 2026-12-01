@@ -4,6 +4,7 @@
 
 ### Features
 
+- Copy a ready-to-run yt-dlp or ffmpeg command for the selected tracks from the playlist view. yt-dlp commands can include `--cookies-from-browser` for the current browser.
 - Add a preferred video quality setting. It preselects the best rendition up to that height, including in bulk downloads, and never excludes a stream that only offers other qualities.
 - Add a preferred subtitle language setting. Matching subtitles are selected automatically and the download is saved as MKV.
 

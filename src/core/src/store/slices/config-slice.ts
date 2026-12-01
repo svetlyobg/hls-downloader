@@ -4,7 +4,7 @@ import {
   Slice,
   CaseReducer,
 } from "@reduxjs/toolkit";
-import type { OutputContainer } from "../../entities";
+import type { CommandTool, OutputContainer } from "../../entities";
 
 export interface ISetConcurrencyPayload {
   concurrency: number;
@@ -29,6 +29,14 @@ export interface ISetPreferredSubtitleLanguagePayload {
   preferredSubtitleLanguage: string | null;
 }
 
+export interface ISetCommandToolPayload {
+  commandTool: CommandTool;
+}
+
+export interface ISetCommandCookiesPayload {
+  commandCookies: boolean;
+}
+
 export interface ISetMaxActiveDownloadsPayload {
   maxActiveDownloads: number;
 }
@@ -51,6 +59,8 @@ export interface IConfigState {
   maxActiveDownloads: number;
   autoDeleteAfterSave: boolean;
   outputContainer: OutputContainer;
+  commandTool: CommandTool;
+  commandCookies: boolean;
 }
 
 interface IConfigReducers {
@@ -78,6 +88,14 @@ interface IConfigReducers {
     IConfigState,
     PayloadAction<ISetPreferredSubtitleLanguagePayload>
   >;
+  setCommandTool: CaseReducer<
+    IConfigState,
+    PayloadAction<ISetCommandToolPayload>
+  >;
+  setCommandCookies: CaseReducer<
+    IConfigState,
+    PayloadAction<ISetCommandCookiesPayload>
+  >;
   setMaxActiveDownloads: CaseReducer<
     IConfigState,
     PayloadAction<ISetMaxActiveDownloadsPayload>
@@ -103,6 +121,8 @@ export const initialConfigState: IConfigState = {
   maxActiveDownloads: 0,
   autoDeleteAfterSave: false,
   outputContainer: "mp4",
+  commandTool: "yt-dlp",
+  commandCookies: false,
 };
 
 export const configSlice: Slice<IConfigState, IConfigReducers, "config"> =
@@ -137,6 +157,15 @@ export const configSlice: Slice<IConfigState, IConfigReducers, "config"> =
       ) {
         state.preferredSubtitleLanguage =
           action.payload.preferredSubtitleLanguage;
+      },
+      setCommandTool(state, action: PayloadAction<ISetCommandToolPayload>) {
+        state.commandTool = action.payload.commandTool;
+      },
+      setCommandCookies(
+        state,
+        action: PayloadAction<ISetCommandCookiesPayload>
+      ) {
+        state.commandCookies = action.payload.commandCookies;
       },
       setMaxActiveDownloads(
         state,

@@ -1,6 +1,12 @@
-import { Level, PlaylistStatus } from "@hls-downloader/core/lib/entities";
+import {
+  CommandTool,
+  Level,
+  OutputContainer,
+  PlaylistStatus,
+} from "@hls-downloader/core/lib/entities";
 import { RootState } from "@hls-downloader/core/lib/store/root-reducer";
 import {
+  configSlice,
   levelInspectionsSlice,
   levelsSlice,
   playlistPreferencesSlice,
@@ -25,6 +31,11 @@ interface ReturnType {
   preferredAudioLanguage: string | null;
   preferredVideoHeight: number | null;
   preferredSubtitleLanguage: string | null;
+  outputContainer: OutputContainer;
+  commandTool: CommandTool;
+  commandCookies: boolean;
+  setCommandTool: (tool: CommandTool) => void;
+  setCommandCookies: (enabled: boolean) => void;
   setAudioPreference: (levelID: string) => void;
   setSubtitlePreference: (levelID: string) => void;
   inspectLevel: (levelID: string) => void;
@@ -52,6 +63,15 @@ const usePlaylistController = ({ id }: { id: string }): ReturnType => {
   );
   const preferredSubtitleLanguage = useSelector<RootState, string | null>(
     (state) => state.config.preferredSubtitleLanguage
+  );
+  const outputContainer = useSelector<RootState, OutputContainer>(
+    (state) => state.config.outputContainer ?? "mp4"
+  );
+  const commandTool = useSelector<RootState, CommandTool>(
+    (state) => state.config.commandTool ?? "yt-dlp"
+  );
+  const commandCookies = useSelector<RootState, boolean>(
+    (state) => state.config.commandCookies ?? false
   );
   const levels = useSelector<RootState, Level[]>((state) => {
     const list = Object.values(state.levels.levels)
@@ -85,6 +105,23 @@ const usePlaylistController = ({ id }: { id: string }): ReturnType => {
     preferredAudioLanguage,
     preferredVideoHeight,
     preferredSubtitleLanguage,
+    outputContainer,
+    commandTool,
+    commandCookies,
+    setCommandTool: useCallback(
+      (tool: CommandTool) => {
+        dispatch(configSlice.actions.setCommandTool({ commandTool: tool }));
+      },
+      [dispatch]
+    ),
+    setCommandCookies: useCallback(
+      (enabled: boolean) => {
+        dispatch(
+          configSlice.actions.setCommandCookies({ commandCookies: enabled })
+        );
+      },
+      [dispatch]
+    ),
     setAudioPreference: useCallback(
       (levelID: string) => {
         dispatch(

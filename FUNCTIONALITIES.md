@@ -13,6 +13,7 @@ This document outlines what the extension delivers today across detection, selec
 - **Level filtering**: Only playlists that parse successfully move to the “ready” state and appear in the UI lists.
 - **Quality selection**: Users can pick one video rendition and, when available, a separate audio rendition before downloading. A preferred video quality in Settings preselects the best rendition up to that height, or the closest larger one when nothing smaller exists.
 - **Subtitle preference**: A preferred subtitle language in Settings preselects matching non-forced subtitles, so the download is saved as MKV. A saved per-playlist choice, including no subtitles, takes priority.
+- **Download commands**: The playlist view copies a ready-to-paste yt-dlp or ffmpeg command for the selected video, audio and subtitle tracks, including the page referer. yt-dlp commands can optionally read cookies from the current browser (Firefox, Chrome, Edge, Brave, Opera or Vivaldi). Commands use single quotes, so they run in PowerShell, bash and zsh.
 - **Metadata visibility**: For selected levels, the UI shows URIs plus technical metadata (bitrate, resolution, FPS).
 
 ## Download Pipeline

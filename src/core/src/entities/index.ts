@@ -8,3 +8,4 @@ export * from "./job";
 export * from "./job-status";
 export * from "./inspection";
 export * from "./output-container";
+export * from "./command";
