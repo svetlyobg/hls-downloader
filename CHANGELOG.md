@@ -7,6 +7,8 @@
 - Copy a ready-to-run yt-dlp or ffmpeg command for the selected tracks from the playlist view. yt-dlp commands can include `--cookies-from-browser` for the current browser.
 - Add a preferred video quality setting. It preselects the best rendition up to that height, including in bulk downloads, and never excludes a stream that only offers other qualities.
 - Add a preferred subtitle language setting. Matching subtitles are selected automatically and the download is saved as MKV.
+- Capture WebVTT caption files that a page loads outside HLS and offer them as subtitle tracks of that page's playlists, so they are embedded in the MKV too. The language is read from the file name or query. ffmpeg commands include the file; yt-dlp commands leave it out.
+- List master playlists first in Capture and label each entry with its tracks, so the entry with audio and subtitles is easy to find among its single-track renditions.
 
 ## 5.5.9
 

@@ -1,5 +1,6 @@
 import { Playlist } from "@hls-downloader/core/lib/entities";
-import { Button, Input, Card } from "@hls-downloader/design-system";
+import type { PlaylistSummary } from "@hls-downloader/core/lib/use-cases/summarize-playlist";
+import { Badge, Button, Input, Card } from "@hls-downloader/design-system";
 import {
   Check,
   CheckSquare,
@@ -22,6 +23,7 @@ import type { BulkDownloads } from "./useBulkDownloads";
 interface Props {
   bulk?: BulkDownloads;
   playlists: Playlist[];
+  summaries?: Record<string, PlaylistSummary>;
   hasPlaylists: boolean;
   currentPlaylistId: string | undefined;
   filter: string;
@@ -43,6 +45,7 @@ const SnifferView = ({
   setFilter,
   filter,
   playlists,
+  summaries,
   hasPlaylists,
   currentPlaylistId,
   setCurrentPlaylistId,
@@ -235,6 +238,7 @@ const SnifferView = ({
                 <PlaylistRow
                   key={item.id}
                   playlist={item}
+                  summary={summaries?.[item.id]}
                   onOpen={() => setCurrentPlaylistId(item.id)}
                   onRemove={() => removePlaylist(item.id)}
                   animateEntry={enteringPlaylistIds.has(item.id)}
@@ -326,14 +330,39 @@ const SnifferView = ({
 
 export default SnifferView;
 
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+// "Master · up to 1080p · 2 audio · 1 subtitle", or "Single track" for a
+// media playlist that only holds one of the master's renditions.
+export function describePlaylist(summary: PlaylistSummary): string {
+  if (!summary.isMaster) {
+    return summary.subtitleCount
+      ? `Single track · ${plural(summary.subtitleCount, "subtitle")}`
+      : "Single track";
+  }
+  return [
+    summary.maxHeight ? `up to ${summary.maxHeight}p` : undefined,
+    summary.audioCount ? `${summary.audioCount} audio` : undefined,
+    summary.subtitleCount
+      ? plural(summary.subtitleCount, "subtitle")
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 const PlaylistRow = ({
   playlist,
+  summary,
   onOpen,
   onRemove,
   animateEntry,
   selection,
 }: {
   playlist: Playlist;
+  summary?: PlaylistSummary;
   onOpen: () => void;
   onRemove: () => void;
   animateEntry: boolean;
@@ -398,6 +427,16 @@ const PlaylistRow = ({
           <div className="mt-1 truncate text-[10px] font-medium text-muted-foreground">
             {playlist.initiator || "Detected source"}
           </div>
+          {summary && (summary.isMaster || summary.videoCount > 0) && (
+            <div className="mt-1 flex min-w-0 items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+              {summary.isMaster && (
+                <Badge className="shrink-0 px-1.5 py-0 text-[9px] leading-4">
+                  Master
+                </Badge>
+              )}
+              <span className="truncate">{describePlaylist(summary)}</span>
+            </div>
+          )}
         </div>
         <time className="shrink-0 text-[10px] font-medium text-muted-foreground">
           {new Date(playlist.createdAt!).toLocaleTimeString([], {

@@ -12,6 +12,7 @@ import {
   configSlice,
   levelsSlice,
   levelInspectionsSlice,
+  playlistsSlice,
 } from "@hls-downloader/core/lib/store/slices";
 import type { Level } from "@hls-downloader/core/lib/entities";
 import {
@@ -444,5 +445,50 @@ describe("SnifferModule", () => {
         'button[aria-label="URL copied for First Video"]',
       ),
     ).not.toBeNull();
+  });
+});
+
+describe("SnifferModule master playlists", () => {
+  it("lists master playlists first and labels them", () => {
+    const { container, store } = renderSniffer();
+    addTracks(store);
+    act(() => {
+      store.dispatch(
+        playlistsSlice.actions.addPlaylist(
+          createPlaylist(
+            "media",
+            "https://example.com/1080/index.m3u8",
+            3,
+            "Newest Media",
+          ),
+        ),
+      );
+      store.dispatch(
+        playlistsSlice.actions.fetchPlaylistLevelsSuccess({
+          playlistID: "media",
+        }),
+      );
+      store.dispatch(
+        levelsSlice.actions.add({
+          levels: [
+            {
+              id: '["media-playlist","media"]',
+              playlistID: "media",
+              type: "stream",
+              uri: "https://example.com/1080/index.m3u8",
+              name: "Original stream",
+            },
+          ],
+        }),
+      );
+    });
+
+    const rows = [...container.querySelectorAll("[data-playlist-row]")];
+    expect(rows.map((row) => row.querySelector(".font-bold")?.textContent))
+      .toEqual(["First Video", "Second Video", "Newest Media"]);
+    expect(rows[0].textContent).toContain("Master");
+    expect(rows[0].textContent).toContain("up to 1080p · 1 audio");
+    expect(rows[2].textContent).not.toContain("Master");
+    expect(rows[2].textContent).toContain("Single track");
   });
 });

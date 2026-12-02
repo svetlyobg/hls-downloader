@@ -27,3 +27,5 @@ export * from "./select-preferred-video-level";
 export * from "./select-subtitle-level";
 export * from "./build-download-command";
 export * from "./select-bulk-downloads";
+export * from "./sidecar-subtitles";
+export * from "./summarize-playlist";

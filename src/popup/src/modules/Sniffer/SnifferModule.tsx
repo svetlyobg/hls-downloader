@@ -11,6 +11,7 @@ const SnifferModule = () => {
     setCurrentPlaylistId,
     playlists,
     capturedPlaylists,
+    summaries,
     hasPlaylists,
     currentPlaylistId,
     copyPlaylistsToClipboard,
@@ -31,6 +32,7 @@ const SnifferModule = () => {
       setFilter={setFilter}
       setCurrentPlaylistId={setCurrentPlaylistId}
       playlists={playlists}
+      summaries={summaries}
       hasPlaylists={hasPlaylists}
       currentPlaylistId={currentPlaylistId}
       directURI={directURI}

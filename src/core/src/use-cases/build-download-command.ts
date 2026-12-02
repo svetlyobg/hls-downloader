@@ -6,6 +6,7 @@ import type {
   Playlist,
 } from "../entities";
 import { generateFileName } from "./generate-file-name";
+import { isSidecarSubtitleLevel } from "./sidecar-subtitles";
 
 export interface DownloadCommandOptions {
   tool: CommandTool;
@@ -135,8 +136,16 @@ function buildFfmpeg(options: DownloadCommandOptions, container: string) {
 // Builds a ready-to-paste command that downloads the same selection with an
 // external tool, which runs in PowerShell, bash or zsh.
 export function buildDownloadCommand(options: DownloadCommandOptions): string {
-  const container = options.subtitle ? "mkv" : options.outputContainer;
-  return options.tool === "ffmpeg"
-    ? buildFfmpeg(options, container)
-    : buildYtDlp(options, container);
+  // yt-dlp only knows the playlist's own subtitles, not a page's separate
+  // WebVTT file; ffmpeg takes that file as one more input.
+  const effective =
+    options.tool === "yt-dlp" &&
+    options.subtitle &&
+    isSidecarSubtitleLevel(options.subtitle)
+      ? { ...options, subtitle: undefined }
+      : options;
+  const container = effective.subtitle ? "mkv" : effective.outputContainer;
+  return effective.tool === "ffmpeg"
+    ? buildFfmpeg(effective, container)
+    : buildYtDlp(effective, container);
 }

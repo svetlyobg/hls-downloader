@@ -1,15 +1,26 @@
-import { Playlist, PlaylistStatus } from "@hls-downloader/core/lib/entities";
+import {
+  Level,
+  Playlist,
+  PlaylistStatus,
+} from "@hls-downloader/core/lib/entities";
 import { RootState } from "@hls-downloader/core/lib/store/root-reducer";
 import {
   levelsSlice,
   playlistsSlice,
 } from "@hls-downloader/core/lib/store/slices";
-import { useState } from "react";
+import {
+  groupLevelsByPlaylist,
+  PlaylistSummary,
+  sortPlaylistsMasterFirst,
+  summarizePlaylist,
+} from "@hls-downloader/core/lib/use-cases/summarize-playlist";
+import { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 interface ReturnType {
   playlists: Playlist[];
   capturedPlaylists: Playlist[];
+  summaries: Record<string, PlaylistSummary>;
   hasPlaylists: boolean;
   currentPlaylistId: string | undefined;
   filter: string;
@@ -61,6 +72,13 @@ const useSnifferController = (): ReturnType => {
     RootState,
     Record<string, PlaylistStatus | null>
   >((state) => state.playlists.playlistsStatus);
+  const levelsRecord = useSelector<RootState, Record<string, Level | null>>(
+    (state) => state.levels.levels,
+  );
+  const levelsByPlaylist = useMemo(
+    () => groupLevelsByPlaylist(Object.values(levelsRecord)),
+    [levelsRecord],
+  );
 
   function clearPlaylists() {
     dispatch(levelsSlice.actions.clear());
@@ -87,14 +105,22 @@ const useSnifferController = (): ReturnType => {
     setCurrentPlaylistId(directURI);
   }
 
-  const capturedPlaylists = Object.values(playlistsRecord)
-    .filter(isPlaylist)
-    .filter(
-      (playlist) =>
-        playlistsStatusRecord[playlist.id]?.status === "ready" ||
-        playlist.initiator === "Direct",
-    )
-    .sort((a, b) => b.createdAt - a.createdAt);
+  const capturedPlaylists = sortPlaylistsMasterFirst(
+    Object.values(playlistsRecord)
+      .filter(isPlaylist)
+      .filter(
+        (playlist) =>
+          playlistsStatusRecord[playlist.id]?.status === "ready" ||
+          playlist.initiator === "Direct",
+      ),
+    levelsByPlaylist,
+  );
+  const summaries = Object.fromEntries(
+    capturedPlaylists.map((playlist) => [
+      playlist.id,
+      summarizePlaylist(levelsByPlaylist[playlist.id]),
+    ]),
+  );
 
   const playlists = capturedPlaylists.filter(playlistFilter(filter));
 
@@ -111,6 +137,7 @@ const useSnifferController = (): ReturnType => {
     setCurrentPlaylistId,
     playlists,
     capturedPlaylists,
+    summaries,
     hasPlaylists: capturedPlaylists.length > 0,
     currentPlaylistId,
     copyPlaylistsToClipboard,

@@ -12,6 +12,7 @@ This document outlines what the extension delivers today across detection, selec
 - **Subtitle/CC detection**: Parses SUBTITLES and CLOSED-CAPTIONS media groups when provided, exposing downloadable subtitle tracks alongside audio/video.
 - **Level filtering**: Only playlists that parse successfully move to the “ready” state and appear in the UI lists.
 - **Quality selection**: Users can pick one video rendition and, when available, a separate audio rendition before downloading. A preferred video quality in Settings preselects the best rendition up to that height, or the closest larger one when nothing smaller exists.
+- **Separate caption files**: WebVTT files that a page loads outside HLS (for example through a `<track>` element) are captured per tab and page and offered as subtitle tracks of the playlists captured on that page. Numbered subtitle segments and pages whose playlists already have HLS subtitles are ignored.
 - **Subtitle preference**: A preferred subtitle language in Settings preselects matching non-forced subtitles, so the download is saved as MKV. A saved per-playlist choice, including no subtitles, takes priority.
 - **Download commands**: The playlist view copies a ready-to-paste yt-dlp or ffmpeg command for the selected video, audio and subtitle tracks, including the page referer. yt-dlp commands can optionally read cookies from the current browser (Firefox, Chrome, Edge, Brave, Opera or Vivaldi). Commands use single quotes, so they run in PowerShell, bash and zsh.
 - **Metadata visibility**: For selected levels, the UI shows URIs plus technical metadata (bitrate, resolution, FPS).
@@ -27,7 +28,7 @@ This document outlines what the extension delivers today across detection, selec
 - **Subtitle export**: When a subtitle/CC track is selected, its playlist is fetched and concatenated to a `.vtt` file that is saved via the browser downloads API.
 
 ## UI Modules
-- **Sniffer tab**: Lists detected playlists with filter, copy-URLs, clear-all, and per-item drill-in to select tracks.
+- **Sniffer tab**: Lists detected playlists with filter, copy-URLs, clear-all, and per-item drill-in to select tracks. Master playlists come first with a Master label and a track summary; media playlists holding a single rendition are labelled Single track.
 - **Direct tab**: Accepts manual playlist URLs and lists the resulting parsed entries for selection and download.
 - **Playlist view**: Shows available video/audio levels, lets users choose primary and optional audio tracks, and triggers downloads.
 - **Downloads tab**: Shows active and finished jobs with progress, cancel, delete, download/retry, and save controls.

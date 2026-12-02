@@ -47,7 +47,9 @@
 - **Preferred quality and subtitles**
   Set a preferred video quality (for example 1080p) and subtitle language once in **Settings**. Each playlist starts with the closest quality at or below it and the matching subtitles; a choice you make for a playlist still wins.
 - **Subtitles embedded in one file**
-  Selected subtitles are muxed together with video and audio, and the output switches to MKV.
+  Selected subtitles are muxed together with video and audio, and the output switches to MKV. Caption files that a page loads separately (`.vtt`) are captured too and offered as subtitle tracks.
+- **Master playlists first**
+  Capture lists master playlists, which carry every track, above the single-track renditions a player also loads, and labels each entry with its tracks.
 - **Copy a download command**
   Copy a ready `yt-dlp` or `ffmpeg` command for the selected video, audio and subtitles, with the page as referer and, for `yt-dlp`, optional cookies from the current browser.
 - **100% local, disk-backed merge with `ffmpeg.wasm`**
@@ -139,13 +141,18 @@ Current releases require Firefox 128 or newer, or Chromium 111 or newer.
 4. Pick your video, audio and subtitle streams, then press **Start download**.
 5. Grab a coffee ☕ – `ffmpeg.wasm` merges everything and your browser prompts you to save the file when done (MKV when subtitles are included).
 
+A page usually loads several playlists for one video. Pick the entry marked
+**Master**: it lists every quality, audio and subtitle track. Entries marked
+**Single track** hold one rendition only.
+
 To skip picking tracks every time, open **Settings** and choose a
 **Preferred video quality** and **Preferred subtitle language**. Subtitles are
 matched by their language code, so `en`, `en-US` and `en-GB` all match English.
 
 To download outside the browser, use the **Command** row on the playlist page:
 choose `yt-dlp` or `ffmpeg`, then copy the command and run it in a terminal.
-For `yt-dlp`, tick the cookies box (for example **Edge cookies**) to pass `--cookies-from-browser` for
+Subtitles from a separate `.vtt` file are only included in
+`ffmpeg` commands. For `yt-dlp`, tick the cookies box (for example **Edge cookies**) to pass `--cookies-from-browser` for
 streams that need you to be signed in.
 
 To download several captured streams, click **Select**, choose streams (or

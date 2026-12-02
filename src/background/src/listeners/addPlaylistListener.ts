@@ -53,6 +53,8 @@ export function addPlaylistListener(store: ReturnType<typeof createStore>) {
           uri: details.url,
           initiator: tab.url,
           pageTitle: tab.title,
+          // Links the playlist to caption files loaded by the same page.
+          tabId: details.tabId,
           createdAt: Date.now(),
         }),
       );
