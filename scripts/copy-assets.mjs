@@ -27,7 +27,7 @@ async function run() {
     const manifest = JSON.parse(
       await readFile(path.join(assetsDir, manifestFile), "utf8"),
     );
-    manifest.name = "HLS Downloader (Experimental No Blocklist)";
+    manifest.name = `${manifest.name} (Experimental No Blocklist)`;
 
     // We need to write the modified manifest
     await writeFile(

@@ -104,7 +104,11 @@ async function main() {
       }
     });
     const uuid = randomUUID();
-    const geckoId = "{e3ec0551-9bfa-4233-b9dd-6b36f6a80962}";
+    // This fork's ID, and the original's for the published baseline releases.
+    const geckoIds = [
+      "hls-downloader-svet@svetlyobg.github.io",
+      "{e3ec0551-9bfa-4233-b9dd-6b36f6a80962}",
+    ];
     const created = await request("POST", "/session", {
       capabilities: {
         alwaysMatch: {
@@ -115,9 +119,9 @@ async function main() {
               "/Applications/Firefox.app/Contents/MacOS/firefox",
             args: ["-headless"],
             prefs: {
-              "extensions.webextensions.uuids": JSON.stringify({
-                [geckoId]: uuid,
-              }),
+              "extensions.webextensions.uuids": JSON.stringify(
+                Object.fromEntries(geckoIds.map((id) => [id, uuid])),
+              ),
               "browser.download.folderList": 2,
               "browser.download.dir": downloadDirectory,
               "browser.download.useDownloadDir": true,

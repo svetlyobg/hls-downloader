@@ -540,7 +540,7 @@ pnpm run build:mv3:no-blocklist
 pnpm run build:all-variants
 ```
 
-Non-blocklist builds are named "HLS Downloader (Experimental No Blocklist)" and are intended for personal use only—not for redistribution on official stores.
+Non-blocklist builds are named "HLS Downloader (Svet) (Experimental No Blocklist)" and are intended for personal use only—not for redistribution on official stores.
 
 ---
 
