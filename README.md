@@ -62,72 +62,60 @@
 
 ## 📦 Get It
 
-| Browser                                                                                                                                                                    | Download / availability                                                                                                             |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/Google_Chrome_icon_%28February_2022%29.svg" height="14" alt="Google Chrome logo" />&nbsp;&nbsp;Google Chrome | Experimental MV3 build available from source (see Development section).                                                             |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" height="14" alt="Firefox logo" />&nbsp;&nbsp;Firefox                               | [Get it on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/hls-downloader/) or [use manual installation](#-firefox) |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/9/98/Microsoft_Edge_logo_%282019%29.svg" height="14" alt="Microsoft Edge logo" />&nbsp;&nbsp;Microsoft Edge       | [Get it from Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hls-downloader/ldehhnlpcedapncohebgmghanffggffc)       |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Brave_lion_icon.svg" height="14" alt="Brave logo" />&nbsp;&nbsp;Brave                                        | [Use manual installation](#-brave)                                                                                                  |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/3/37/Arc_%28browser%29_logo.svg" height="14" alt="Arc logo" />&nbsp;&nbsp;Arc                                     | [Use manual installation](#-arc)                                                                                                    |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/4/49/Opera_2015_icon.svg" height="14" alt="Opera logo" />&nbsp;&nbsp;Opera                                        | [Use manual installation](#-opera)                                                                                                  |
+This fork has no releases and is not on any store: build it from source (see
+[Building on Windows](#building-on-windows-powershell)), then load the folder
+as described in [Installation](#️-installation).
 
-<sup>*For Brave/Arc/etc. download the ZIP from the [latest release](https://github.com/puemos/hls-downloader/releases) and follow the manual-install steps below.</sup>
+The store listings below install the **original** HLS Downloader, without this
+fork's features:
 
-Current releases require Firefox 128 or newer, or Chromium 111 or newer.
+- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/hls-downloader/)
+- [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hls-downloader/ldehhnlpcedapncohebgmghanffggffc)
+- [Original releases](https://github.com/puemos/hls-downloader/releases)
+
+The extension requires Firefox 128 or newer, or Chromium 111 or newer.
 
 ---
 
 ## 🛠️ Installation
 
-> **Newer versions (≥ 4.1.2)** ship only a ZIP archive.  
-> Older versions can still be installed from the CRX (see the collapsible notes).
-
-<details>
-<summary>Manual install for versions &lt; 4.1.2 (CRX)</summary>
-
-1. Grab `hls-downloader.crx` from the corresponding legacy release.
-2. Open `chrome://extensions/`, enable **Developer mode**.
-3. Drag and drop the CRX onto the extensions page.
-4. Confirm any prompts.
-
-</details>
+> Build the extension first (see [Building on Windows](#building-on-windows-powershell)).
+> Chromium-based browsers load the MV3 build from `dist/mv3`; Firefox loads the
+> MV2 build from `dist/mv2`.
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/Google_Chrome_icon_%28February_2022%29.svg" height="14" alt="Google Chrome logo" /> Chrome
 
-1. Download `extension-mv3-chrome.zip` from the [latest release](https://github.com/puemos/hls-downloader/releases).
-2. Extract the ZIP to a convenient folder.
-3. Open `chrome://extensions/` and enable **Developer mode**.
-4. Click **Load unpacked** and select the **extracted folder** (the one that contains `manifest.json`).
-5. Enjoy 🎉
+1. Build the MV3 extension into `dist/mv3`.
+2. Open `chrome://extensions/` and enable **Developer mode**.
+3. Click **Load unpacked** and select the `dist/mv3` folder (the one that contains `manifest.json`).
+4. Enjoy 🎉
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/9/9d/Brave_lion_icon.svg" height="14" alt="Brave logo" /> Brave
 
-1. Download `extension-mv3-chrome.zip` from the [latest release](https://github.com/puemos/hls-downloader/releases).
-2. Extract the ZIP to a convenient folder.
-3. Open `brave://extensions/` and enable **Developer mode**.
-4. Click **Load unpacked** and select the **extracted folder** (the one that contains `manifest.json`).
-5. Enjoy 🎉
+1. Build the MV3 extension into `dist/mv3`.
+2. Open `brave://extensions/` and enable **Developer mode**.
+3. Click **Load unpacked** and select the `dist/mv3` folder (the one that contains `manifest.json`).
+4. Enjoy 🎉
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/3/37/Arc_%28browser%29_logo.svg" height="14" alt="Arc logo" /> Arc
 
-1. Download `extension-mv3-chrome.zip` from the [latest release](https://github.com/puemos/hls-downloader/releases).
-2. Extract the ZIP to a convenient folder.
-3. Open **Arc Menu → Extensions → Manage Extensions** (or press **Command+T** or **Ctrl+T** and type **Manage Extensions**), then enable **Developer mode**.
-4. Click **Load unpacked** and select the **extracted folder** (the one that contains `manifest.json`).
-5. Enjoy 🎉
+1. Build the MV3 extension into `dist/mv3`.
+2. Open **Arc Menu → Extensions → Manage Extensions** (or press **Command+T** or **Ctrl+T** and type **Manage Extensions**), then enable **Developer mode**.
+3. Click **Load unpacked** and select the `dist/mv3` folder (the one that contains `manifest.json`).
+4. Enjoy 🎉
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/4/49/Opera_2015_icon.svg" height="14" alt="Opera logo" /> Opera
 
-1. Download `extension-mv3-chrome.zip` from the [latest release](https://github.com/puemos/hls-downloader/releases).
-2. Extract the ZIP to a convenient folder.
-3. Open `opera://extensions/` and enable **Developer mode**.
-4. Click **Load unpacked** and select the **extracted folder** (the one that contains `manifest.json`).
-5. Enjoy 🎉
+1. Build the MV3 extension into `dist/mv3`.
+2. Open `opera://extensions/` and enable **Developer mode**.
+3. Click **Load unpacked** and select the `dist/mv3` folder (the one that contains `manifest.json`).
+4. Enjoy 🎉
 
 ### <img src="https://upload.wikimedia.org/wikipedia/commons/a/a0/Firefox_logo%2C_2019.svg" height="14" alt="Firefox logo" /> Firefox
 
-1. Opem `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on...** and pick the XPI.
+1. Build the MV2 extension into `dist/mv2`.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on...** and pick `dist/mv2/manifest.json`.
 
 [For Dear Testers](./FOR-DEAR-TESTERS.md) – concise build/install steps for Firefox & Chromium reviewers.
 
@@ -179,7 +167,7 @@ Requires Node.js 22.23.4+ and the `zip` command. Firefox release builds use
 Node.js 22.23.4, npm 10.9.9, and pnpm 12.16.1 exactly.
 
 ```bash
-git clone https://github.com/puemos/hls-downloader.git
+git clone https://github.com/svetlyobg/hls-downloader.git
 cd hls-downloader
 
 # install the pinned pnpm version through npm
