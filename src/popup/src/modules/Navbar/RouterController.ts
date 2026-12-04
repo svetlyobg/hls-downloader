@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Tab, TabOptions } from "./types";
-import { useLocalStorage } from "@hls-downloader/design-system";
 
 const DEFAULT_TAB = TabOptions.SNIFTER;
 
@@ -9,8 +8,11 @@ interface ReturnType {
   setTab: (tab: string) => void;
 }
 
+// The tab is not persisted: every time the popup opens it starts on Capture,
+// even if the last session ended on Downloads (starting a download switches
+// there automatically).
 const useRouterController = (): ReturnType => {
-  const [tab, setTab] = useLocalStorage("view", DEFAULT_TAB);
+  const [tab, setTab] = useState<Tab>(DEFAULT_TAB);
 
   function safeSetTab(tab: string) {
     if (

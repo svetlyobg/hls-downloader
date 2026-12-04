@@ -1,55 +1,69 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+// @vitest-environment jsdom
+import React, { act } from "react";
+import { createRoot, Root } from "react-dom/client";
+import { afterEach, describe, expect, it } from "vitest";
 import { TabOptions } from "../src/modules/Navbar/types";
-
-const store = { value: undefined as any };
-
-vi.mock("@hls-downloader/design-system", () => ({
-  useLocalStorage: (key: string, initial: any) => {
-    if (store.value === undefined) store.value = initial;
-    const setValue = (value: any) => {
-      store.value = value;
-    };
-    return [store.value, setValue];
-  },
-}));
-
 import useRouterController from "../src/modules/Navbar/RouterController";
 
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+
+const roots: Array<{ root: Root; container: HTMLDivElement }> = [];
+
+afterEach(() => {
+  for (const { root, container } of roots.splice(0)) {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  }
+  localStorage.clear();
+});
+
+function mountController() {
+  const result = {} as { current: ReturnType<typeof useRouterController> };
+  function Probe() {
+    result.current = useRouterController();
+    return null;
+  }
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  roots.push({ root, container });
+  act(() => {
+    root.render(<Probe />);
+  });
+  return result;
+}
+
 describe("useRouterController", () => {
-  beforeEach(() => {
-    store.value = undefined;
+  it("starts on the Capture tab", () => {
+    const controller = mountController();
+    expect(controller.current.tab).toBe(TabOptions.SNIFTER);
   });
 
-  it("persists valid tabs", () => {
-    const { setTab } = useRouterController();
-    setTab(TabOptions.ABOUT);
+  it("switches to valid tabs", () => {
+    const controller = mountController();
 
-    expect(store.value).toBe(TabOptions.ABOUT);
+    act(() => controller.current.setTab(TabOptions.ABOUT));
+    expect(controller.current.tab).toBe(TabOptions.ABOUT);
 
-    const { tab } = useRouterController();
-    expect(tab).toBe(TabOptions.ABOUT);
+    act(() => controller.current.setTab(TabOptions.DOWNLOADS));
+    expect(controller.current.tab).toBe(TabOptions.DOWNLOADS);
   });
 
-  it("falls back to DEFAULT_TAB for invalid tabs", () => {
-    const { setTab } = useRouterController();
-    setTab("invalid" as any);
-
-    expect(store.value).toBe(TabOptions.SNIFTER);
-
-    const { tab } = useRouterController();
-    expect(tab).toBe(TabOptions.SNIFTER);
+  it("falls back to the Capture tab for invalid tabs", () => {
+    const controller = mountController();
+    act(() => controller.current.setTab(TabOptions.ABOUT));
+    act(() => controller.current.setTab("invalid"));
+    expect(controller.current.tab).toBe(TabOptions.SNIFTER);
   });
 
-  it("updates state when setTab is called", () => {
-    let controller = useRouterController();
-    expect(controller.tab).toBe(TabOptions.SNIFTER);
+  it("opens on Capture again even if the last session ended on Downloads", () => {
+    localStorage.setItem("view", JSON.stringify(TabOptions.DOWNLOADS));
+    const first = mountController();
+    act(() => first.current.setTab(TabOptions.DOWNLOADS));
 
-    controller.setTab(TabOptions.ABOUT);
-    controller = useRouterController();
-    expect(controller.tab).toBe(TabOptions.ABOUT);
-
-    controller.setTab(TabOptions.DOWNLOADS);
-    controller = useRouterController();
-    expect(controller.tab).toBe(TabOptions.DOWNLOADS);
+    const reopened = mountController();
+    expect(reopened.current.tab).toBe(TabOptions.SNIFTER);
   });
 });
